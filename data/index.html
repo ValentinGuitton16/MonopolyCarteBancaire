@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monopoly Bank</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Banque Monopoly</h1>
+        <span id="conn-status" class="status-dot disconnected"></span>
+    </header>
+
+    <nav>
+        <button onclick="showTab('lobby')" class="active" id="btn-lobby">Accueil</button>
+        <button onclick="showTab('dashboard')" id="btn-dashboard">Comptes</button>
+        <button onclick="showTab('history')" id="btn-history">Historique</button>
+        <button onclick="showTab('admin')" id="btn-admin">Admin</button>
+    </nav>
+
+    <main>
+        <!-- Onglet Accueil (Configuration de partie) -->
+        <section id="lobby" class="tab-content active">
+            <div class="card">
+                <h3>Nouveau Joueur</h3>
+                <input type="text" id="enroll-pseudo" placeholder="Pseudo du joueur">
+                <input type="number" id="enroll-balance" placeholder="Solde de départ" value="1500" min="0">
+                <button onclick="enrollPlayer()">+ Lier une nouvelle carte</button>
+            </div>
+
+            <div class="card">
+                <h3>Joueur Connu (Anciennes parties)</h3>
+                <select id="known-players-select">
+                    <!-- Rempli par JS -->
+                </select>
+                <input type="number" id="known-balance" placeholder="Solde de départ" value="1500" min="0">
+                <button onclick="addKnownPlayer()">+ Ajouter ce joueur</button>
+            </div>
+
+            <div class="card">
+                <h3>Joueurs dans la partie</h3>
+                <ul id="lobby-players-list" class="list" style="margin-bottom: 15px;">
+                    <!-- Rempli par JS -->
+                </ul>
+                <button onclick="showTab('dashboard')" class="btn-confirm" style="width: 100%;">Démarrer la partie !</button>
+            </div>
+        </section>
+
+        <!-- Onglet Dashboard -->
+        <section id="dashboard" class="tab-content">
+            <div id="players-list" class="grid">
+                <!-- Rempli par JS -->
+            </div>
+            <button class="fab" onclick="openTxModal()">+ Virement</button>
+        </section>
+
+        <!-- Onglet Historique -->
+        <section id="history" class="tab-content">
+            <ul id="tx-list" class="list">
+                <!-- Rempli par JS -->
+            </ul>
+        </section>
+
+        <!-- Onglet Admin -->
+        <section id="admin" class="tab-content">
+            <div class="card">
+                <h3>Authentification Admin</h3>
+                <input type="password" id="admin-pin" placeholder="Code PIN (ex: 1234)">
+            </div>
+            
+            <div class="card danger-zone">
+                <h3>Zone Dangereuse</h3>
+                <button onclick="cancelLastTx()">Annuler dernière transaction</button>
+                <button onclick="resetGame()" class="btn-red">Réinitialiser la partie</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modale Nouvelle Transaction -->
+    <div id="tx-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Nouveau Virement</h2>
+            
+            <label>Destinataire (Vers) :</label>
+            <select id="tx-to"></select>
+            
+            <label>Montant (M) :</label>
+            <input type="number" id="tx-amount" min="1">
+            
+            <label>Motif :</label>
+            <select id="tx-motif">
+                <option value="Autre / Transfert">Autre / Transfert</option>
+                <option value="Case Départ (+200)">Case Départ (+200)</option>
+                <option value="Achat Propriété">Achat Propriété</option>
+                <option value="Paiement de Loyer">Paiement de Loyer</option>
+                <option value="Taxe / Impôt">Taxe / Impôt</option>
+                <option value="Carte Chance">Carte Chance</option>
+                <option value="Caisse de Communauté">Caisse de Communauté</option>
+                <option value="Sortie de Prison">Sortie de Prison</option>
+            </select>
+            
+            <div class="modal-actions" style="flex-direction: column; gap: 10px;">
+                <button onclick="submitTx(false)" class="btn-confirm">💳 Payer avec une carte</button>
+                <button onclick="submitTx(true)" class="btn-confirm" style="background: var(--success);">🏦 La Banque verse l'argent</button>
+                <button onclick="closeTxModal()" class="btn-cancel mt-4">Annuler</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay Attente Carte -->
+    <div id="waiting-overlay" class="overlay hidden">
+        <div class="overlay-content">
+            <div class="spinner"></div>
+            <h2 id="waiting-msg">Veuillez badger la carte...</h2>
+            <button onclick="cancelWait()" class="btn-cancel mt-4">Annuler</button>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

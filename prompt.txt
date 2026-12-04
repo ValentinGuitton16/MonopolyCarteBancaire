@@ -1,0 +1,31 @@
+Agis comme un ingénieur logiciel embarqué senior. Je souhaite développer un système de banque électronique pour Monopoly hébergé sur un ESP32.
+
+### 1. Objectifs & Matériel
+- **Microcontrôleur :** ESP32 (gestion du Wi-Fi SoftAP, du serveur web et des périphériques).
+- **Lecteur RFID :** RC522 branché en SPI.
+- **Rôle RFID :** Chaque tag/carte RFID (UID unique) correspond au compte bancaire d'un joueur.
+- **Stockage (LittleFS) :** 
+  - `players.json` : Stockage des profils joueurs (Pseudo, UID RFID, solde courant).
+  - `transactions.json` : Persistance de l'historique complet de toutes les transactions de la partie (horodatage/index, émetteur, destinataire, montant, motif).
+
+### 2. Réseau & Serveur Web
+- L'ESP32 démarre un point d'accès Wi-Fi (SoftAP) avec captive portal optionnel ou IP fixe (192.168.4.1).
+- Serveur web asynchrone (ex. ESPAsyncWebServer) servant l'interface front-end stockée dans LittleFS.
+- Communication bidirectionnelle via WebSockets pour diffuser en temps réel les mises à jour des soldes et le flux des transactions à tous les clients connectés.
+
+### 3. Fonctionnalités & Logique Métier
+- **Initialisation & Enrôlement :**
+  - Association de chaque carte RFID à un joueur (Pseudo, UID, solde initial configurable).
+- **Rôles :**
+  - **Joueur :** Consultation de son solde, envoi d'argent à un autre joueur, paiement/encaissement avec la banque (loyer, impôts, case Départ).
+  - **Admin :** Accès protégé (code PIN ou carte RFID dédiée). Droits : ajuster manuellement les soldes, réinitialiser la partie / purger l'historique, annuler ou corriger une transaction erronée.
+- **Validation des transactions :**
+  - Workflow d'authentification physique (initier le transfert sur le web puis badger la carte sur le RC522 pour valider, ou session web authentifiée après appairage).
+- **Historique complet :**
+  - Chaque transaction est écrite séquentiellement dans `transactions.json`.
+  - L'interface web propose une vue "Journal des transactions" affichant l'intégralité des opérations depuis le début de la partie, avec pagination ou défilement infini léger pour ne pas surcharger le navigateur du client.
+
+### 4. Livrables attendus
+1. Le schéma de câblage complet (ESP32 <-> RC522 en bus SPI).
+2. Le code backend C++ complet et modulaire (gestion Wi-Fi AP, LittleFS, gestionnaire de transactions avec écriture fichier, serveur WebSocket, tâche RFID non-bloquante).
+3. Les fichiers front-end légers et responsives (`index.html`, `style.css`, `app.js`) optimisés pour smartphones.
